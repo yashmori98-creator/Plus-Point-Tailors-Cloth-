@@ -10,7 +10,7 @@
 // ============================================================================
 
 const SUPABASE_CONFIG = {
-  url: '',     // paste: 'https://<project>.supabase.co'
+  url: 'https://msdaktvofulzgjchowsj.supabase.co',
   anonKey: 'sb_publishable_-wNMb7bqVR_WlGuZ0XylGw_YLWtcMS0'
 };
 
