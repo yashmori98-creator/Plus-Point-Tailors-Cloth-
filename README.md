@@ -1,0 +1,40 @@
+# Plus Point Tailors & Cloth Website
+
+## Files
+- `index.html` — complete responsive website
+- `admin.html` — hidden price manager page (click the footer copyright line)
+- `catalog.js` — shared Fabric & Tailor items, image paths, and starting prices
+- `assets/` — locally bundled website photography, lookbook, and fabric images
+
+## How to preview
+1. Extract the ZIP file.
+2. Open `index.html` in Chrome, Edge, or another modern browser.
+3. Keep an internet connection enabled for Google Fonts, Tailwind CDN styling, Google Maps, WhatsApp, Google reviews search, and Instagram search links.
+
+## Image Names (`assets/` folder)
+All paths are already set in `catalog.js`. Just save your downloaded images inside the `assets/` folder using these **exact names**:
+
+### Fabric Images (Add these files)
+| Occasion | Fabric Item | Exact Filename | Full Path |
+| --- | --- | --- | --- |
+| Office & Formal | Pure Cotton & Poplin Shirting | `fabric-formal-cotton.webp` | `assets/fabric-formal-cotton.webp` |
+| Suits & Blazers | Terry-Wool & Formal Suiting | `fabric-suiting.webp` | `assets/fabric-suiting.webp` |
+| Wedding & Royal | Silk, Brocade & Jacquard | `fabric-wedding-silk.webp` | `assets/fabric-wedding-silk.webp` |
+| Festive & Ethnic | Cotton-Silk & Chanderi | `fabric-festive-kurta.webp` | `assets/fabric-festive-kurta.webp` |
+| Summer & Casual | Pure Linen & Linen Blends | `fabric-linen.webp` | `assets/fabric-linen.webp` |
+| Party & Reception | Velvet, Tweed & Textured Weaves | `fabric-party-velvet.webp` | `assets/fabric-party-velvet.webp` |
+
+> Tip: If your downloaded image is `.jpg` or `.png`, either convert it to `.webp` or update that filename extension in `catalog.js`. Recommended ratio: **4:3** landscape.
+
+### Tailor Images (Already in `assets/`)
+| Service | Exact Filename | Full Path |
+| --- | --- | --- |
+| Sherwani | `sher.webp` | `assets/sher.webp` |
+| Formal Shirt | `shirt.webp` | `assets/shirt.webp` |
+| Trouser | `pant.webp` | `assets/pant.webp` |
+| Kurta-Pajama | `kurta.webp` | `assets/kurta.webp` |
+| Alterations | `alt.webp` | `assets/alt.webp` |
+
+
+
+cmdkey /delete:git:https://github.com
