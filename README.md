@@ -11,6 +11,18 @@
 2. Open `index.html` in Chrome, Edge, or another modern browser.
 3. Keep an internet connection enabled for Google Fonts, Tailwind CDN styling, Google Maps, WhatsApp, Google reviews search, and Instagram search links.
 
+## Auto-publish to GitHub
+
+The repo includes `.github/workflows/deploy.yml`, which builds nothing (the site is static) and publishes the repo root to GitHub Pages automatically on every push to `main`.
+
+One-time setup (repo owner):
+
+1. Go to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
+2. Push to `main` (or run the **Deploy to GitHub Pages** workflow manually from the Actions tab).
+3. The site is served at `https://<username>.github.io/<repo>/`.
+
+`.github/workflows/deploy.yml` only needs `main` as the deploy branch — change it in the workflow if you deploy from another branch.
+
 ## Image Names (`assets/` folder)
 All paths are already set in `catalog.js`. Just save your downloaded images inside the `assets/` folder using these **exact names**:
 
