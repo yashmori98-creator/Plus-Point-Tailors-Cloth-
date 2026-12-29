@@ -646,7 +646,7 @@
           showToast('Cloud error: ' + err.message);
         }
       } else {
-        showToast(next ? 'Website animations turned ON' : 'Website animations turned OFF');
+        showToast(next ? 'Animations ON (this browser only — cloud sync off)' : 'Animations OFF (this browser only — cloud sync off)');
       }
     });
 
@@ -696,7 +696,8 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('Downloaded catalog.js — replace it in GitHub to publish for everyone!');
+      const animState = getSiteSettings().animationsEnabled ? 'ON' : 'OFF';
+      showToast(`Downloaded catalog.js (animations ${animState}) — replace it in GitHub and commit/push to publish to everyone!`);
     });
 
     // Reset all overrides to defaults

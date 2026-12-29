@@ -4,17 +4,20 @@
 //
 // To enable LIVE cross-device sync (so Admin changes show on ALL phones):
 //   1. Create a free Supabase project and run supabase-setup.sql
-//   2. Paste your Project URL and Anon Key into SUPABASE_CONFIG below
+//   2. Paste your Project URL and Publishable key into SUPABASE_CONFIG below
+//   3. Run supabase-setup.sql in Supabase SQL Editor and add an auth user
+//      (email used in website_admins) with a password; then sign in from admin page
 // ============================================================================
 
 const SUPABASE_CONFIG = {
-  url: '',     // e.g. 'https://xyzcompany.supabase.co'
-  anonKey: ''  // e.g. 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+  url: '',     // paste: 'https://<project>.supabase.co'
+  anonKey: 'sb_publishable_-wNMb7bqVR_WlGuZ0XylGw_YLWtcMS0'
 };
 
 const DEFAULT_CATALOG = {
   settings: {
-    animationsEnabled: true
+    animationsEnabled: false,
+    settingsVersion: 2
   },
   fabrics: [
     {
@@ -142,22 +145,33 @@ const CATALOG_STORAGE_KEY = 'plus_point_price_overrides_v1';
 const SETTINGS_STORAGE_KEY = 'plus_point_settings_v1';
 
 function getSiteSettings() {
-  const defaultAnim = !(DEFAULT_CATALOG.settings && DEFAULT_CATALOG.settings.animationsEnabled === false);
+  const defaults = (DEFAULT_CATALOG && DEFAULT_CATALOG.settings) || {};
+  const defaultAnim = defaults.animationsEnabled !== false;
+  const defaultVersion = Number(defaults.settingsVersion) || 1;
   try {
     const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
-    if (!raw) return { animationsEnabled: defaultAnim };
+    if (!raw) return { animationsEnabled: defaultAnim, settingsVersion: defaultVersion };
     const parsed = JSON.parse(raw);
+    const storedVersion = Number(parsed && parsed.settingsVersion) || 0;
+    if (storedVersion < defaultVersion) {
+      return { animationsEnabled: defaultAnim, settingsVersion: defaultVersion };
+    }
     return {
-      animationsEnabled: typeof parsed.animationsEnabled === 'boolean' ? parsed.animationsEnabled : defaultAnim
+      animationsEnabled: typeof parsed.animationsEnabled === 'boolean' ? parsed.animationsEnabled : defaultAnim,
+      settingsVersion: storedVersion
     };
   } catch {
-    return { animationsEnabled: defaultAnim };
+    return { animationsEnabled: defaultAnim, settingsVersion: defaultVersion };
   }
 }
 
 function saveSiteSettings(settings) {
+  const defaults = (DEFAULT_CATALOG && DEFAULT_CATALOG.settings) || {};
+  const baseVersion = Number(defaults.settingsVersion) || 1;
+  const requestedVersion = Number(settings && settings.settingsVersion) || 0;
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
-    animationsEnabled: Boolean(settings && settings.animationsEnabled)
+    animationsEnabled: Boolean(settings && settings.animationsEnabled),
+    settingsVersion: Math.max(baseVersion, requestedVersion) + 1
   }));
 }
 
@@ -210,11 +224,12 @@ async function fetchCloudConfig() {
   if (!isCloudEnabled()) return null;
   try {
     const res = await fetch(
-      `${cloudBaseUrl()}/rest/v1/site_config?id=eq.main&select=animations_enabled,prices`,
+      `${cloudBaseUrl()}/rest/v1/website_settings?id=eq.1&select=settings`,
       {
         headers: {
           apikey: SUPABASE_CONFIG.anonKey,
-          Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation'
         },
         cache: 'no-store'
       }
@@ -222,9 +237,10 @@ async function fetchCloudConfig() {
     if (!res.ok) return null;
     const rows = await res.json();
     if (!Array.isArray(rows) || !rows.length) return null;
-    const row = rows[0];
-    const animationsEnabled = typeof row.animations_enabled === 'boolean' ? row.animations_enabled : true;
-    const prices = row.prices && typeof row.prices === 'object' ? row.prices : {};
+    const settings = rows[0] && typeof rows[0].settings === 'object' ? rows[0].settings : {};
+    const defaultAnim = !(DEFAULT_CATALOG.settings && DEFAULT_CATALOG.settings.animationsEnabled === false);
+    const animationsEnabled = typeof settings.animationsEnabled === 'boolean' ? settings.animationsEnabled : defaultAnim;
+    const prices = settings.prices && typeof settings.prices === 'object' ? settings.prices : {};
     saveSiteSettings({ animationsEnabled });
     savePriceOverrides(prices);
     return { animationsEnabled, prices };
@@ -237,7 +253,7 @@ async function saveCloudConfig({ animationsEnabled, prices }, accessToken) {
   if (!isCloudEnabled() || !accessToken) {
     throw new Error('Cloud sync is not configured or session expired.');
   }
-  const res = await fetch(`${cloudBaseUrl()}/rest/v1/site_config?id=eq.main`, {
+  const res = await fetch(`${cloudBaseUrl()}/rest/v1/website_settings?id=eq.1`, {
     method: 'PATCH',
     headers: {
       apikey: SUPABASE_CONFIG.anonKey,
@@ -246,8 +262,10 @@ async function saveCloudConfig({ animationsEnabled, prices }, accessToken) {
       Prefer: 'return=representation'
     },
     body: JSON.stringify({
-      animations_enabled: Boolean(animationsEnabled),
-      prices: prices && typeof prices === 'object' ? prices : {},
+      settings: {
+        animationsEnabled: Boolean(animationsEnabled),
+        prices: prices && typeof prices === 'object' ? prices : {}
+      },
       updated_at: new Date().toISOString()
     })
   });
@@ -310,9 +328,11 @@ function getCatalog() {
 
 function buildExportedCatalogJS(mergedPricesMap, settingsOverride) {
   const currentSettings = settingsOverride || getSiteSettings();
+  const nextVersion = (Number(currentSettings.settingsVersion) || 0) + 1;
   const nextCatalog = {
     settings: {
-      animationsEnabled: Boolean(currentSettings.animationsEnabled)
+      animationsEnabled: Boolean(currentSettings.animationsEnabled),
+      settingsVersion: nextVersion
     },
     fabrics: DEFAULT_CATALOG.fabrics.map(item => ({
       ...item,

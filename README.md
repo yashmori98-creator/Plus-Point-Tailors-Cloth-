@@ -49,4 +49,15 @@ All paths are already set in `catalog.js`. Just save your downloaded images insi
 
 
 
+## Cloud Sync (Supabase) — animations live on ALL devices
+
+Code + table already use `public.website_settings` (JSONB) and `public.website_admins` allowlist.
+
+1. Create a free Supabase project.
+2. Paste the **Project URL** into `catalog.js` `SUPABASE_CONFIG.url` (the publishable key is already added).
+3. Run `supabase-setup.sql` in Supabase SQL Editor.
+4. In Supabase Authentication → Users, create the email `yashmori98@gmail.com` with a password.
+5. Sign in to `admin.html` with that email/password.
+6. Toggle Website Animations OFF/ON → saves to Supabase → live for every visitor immediately.
+
 cmdkey /delete:git:https://github.com
