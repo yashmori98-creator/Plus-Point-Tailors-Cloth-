@@ -361,6 +361,7 @@
     const AUTH_KEY = 'pp_auth_v2';
     const PBKDF2_ITERATIONS = 100000;
     const CLOUD_MODE = typeof isCloudEnabled === 'function' && isCloudEnabled();
+    const $ = s => document.querySelector(s);
 
     // Salted PBKDF2-SHA256 digests (local fallback when cloud mode is not configured)
     const DEFAULT_AUTH = {
@@ -378,7 +379,6 @@
       $('#login-mode-note').innerHTML = 'Connected to <strong class="text-emer">Supabase Cloud</strong> — every change publishes live to all visitors and devices.';
     }
 
-    const $ = s => document.querySelector(s);
     let draftPrices = {};
     let savedPrices = {};
     let toastTimer = null;
